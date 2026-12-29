@@ -407,12 +407,8 @@ export default function App() {
         if (recordBtnRef.current && !recordBtnRef.current.disabled) {
           recordBtnRef.current.focus();
         }
-      } else {
-        if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
-          pauseBtnRef.current.focus();
-        } else if (speakBtnRef.current && !speakBtnRef.current.disabled) {
-          speakBtnRef.current.focus();
-        }
+      } else if (speakBtnRef.current && !speakBtnRef.current.disabled) {
+        speakBtnRef.current.focus();
       }
     });
   }, [saveState, stt]);
@@ -425,9 +421,9 @@ export default function App() {
     pendingFocusPauseRef.current = true;
     if (engineRef.current?.isPlaying) {
       requestAnimationFrame(() => {
-        if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
+        if (speakBtnRef.current && !speakBtnRef.current.disabled) {
           pendingFocusPauseRef.current = false;
-          pauseBtnRef.current.focus();
+          speakBtnRef.current.focus();
         }
       });
     }
@@ -808,8 +804,8 @@ export default function App() {
     if (engine.isPlaying && pendingFocusPauseRef.current && activeView === 'reader') {
       pendingFocusPauseRef.current = false;
       requestAnimationFrame(() => {
-        if (pauseBtnRef.current && !pauseBtnRef.current.disabled) {
-          pauseBtnRef.current.focus();
+        if (speakBtnRef.current && !speakBtnRef.current.disabled) {
+          speakBtnRef.current.focus();
         }
       });
     }

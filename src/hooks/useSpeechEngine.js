@@ -230,17 +230,17 @@ export function useSpeechEngine({
       setIsPaused(false);
       currentChunkIndexRef.current = 0;
       nextQueueIndexRef.current = 0;
-      clearHighlight();
       onSaveState?.();
 
       if (isRecordingRef?.current && onRecordingStop) {
         onRecordingStop(notifyRecording);
       } else {
-        setProgress(0);
-        setChunkIndicator('Sin cola activa');
+        setChunkIndicator((prev) =>
+          prev && prev !== 'Sin cola activa' ? `${prev.replace(/^Detenido en:\s*/i, '')}` : 'Pausado'
+        );
       }
     },
-    [clearHighlight, clearWordTimer, isRecordingRef, onSaveState, synth]
+    [clearWordTimer, isRecordingRef, onSaveState, synth]
   );
   
   useEffect(() => {
@@ -461,6 +461,7 @@ export function useSpeechEngine({
       if (syncLastTickRef.current !== null) {
         syncEffectiveUnitsRef.current += Math.max(0, performance.now() - syncLastTickRef.current) * rateRef.current;
       }
+      onSaveState?.();
       syncLastTickRef.current = null;
       synth.pause();
       isPausedRef.current = true;
@@ -471,7 +472,7 @@ export function useSpeechEngine({
       isPausedRef.current = false;
       setIsPaused(false);
     }
-  }, [synth]);
+  }, [onSaveState, synth]);
 
   const rebuildActiveQueue = useCallback(
     (newMaxChars) => {

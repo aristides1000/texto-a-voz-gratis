@@ -3,6 +3,7 @@ import { isWindowsOS } from '../utils/textUtils';
 export default function ControlsPanel({
   speakBtnRef,
   isPlaying,
+  isPaused,
   isRecordingMp3,
   isEncodingMp3,
   rate,
@@ -12,7 +13,7 @@ export default function ControlsPanel({
   onChangeVoice,
   onRefreshVoices,
   onSpeak,
-  onStop,
+  onTogglePause,
   onOpenMp3Modal,
   onSelectPdfFile,
 }) {
@@ -25,27 +26,34 @@ export default function ControlsPanel({
         <button
           ref={speakBtnRef}
           type="button"
-          onClick={isPlaying ? onStop : onSpeak}
-          title={isPlaying ? 'Detener y guardar posición' : 'Leer desde el cursor'}
-          className={`px-3 py-1.5 rounded-lg text-white font-semibold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
-            isPlaying
-              ? 'bg-rose-600 hover:bg-rose-500 active:bg-rose-700 shadow-rose-600/20'
+          onClick={isPlaying ? onTogglePause : onSpeak}
+          title={
+            !isPlaying
+              ? 'Leer desde el cursor'
+              : isPaused
+                ? 'Reanudar lectura (Enter o Espacio)'
+                : 'Pausar lectura (Enter o Espacio)'
+          }
+          className={`px-3 py-1.5 rounded-lg text-white font-semibold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+            isPlaying && !isPaused
+              ? 'bg-amber-600 hover:bg-amber-500 active:bg-amber-700 shadow-amber-600/20'
               : 'bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 shadow-indigo-600/20'
           }`}
         >
-          {isPlaying ? (
+          {isPlaying && !isPaused ? (
             <>
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
               </svg>
-              <span>Parar</span>
+              <span>Pausar</span>
             </>
           ) : (
             <>
               <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-              <span>Leer</span>
+              <span>{isPaused ? 'Reanudar' : 'Leer'}</span>
             </>
           )}
         </button>
