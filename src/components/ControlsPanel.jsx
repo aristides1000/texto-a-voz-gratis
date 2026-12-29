@@ -2,9 +2,7 @@ import { isWindowsOS } from '../utils/textUtils';
 
 export default function ControlsPanel({
   speakBtnRef,
-  pauseBtnRef,
   isPlaying,
-  isPaused,
   isRecordingMp3,
   isEncodingMp3,
   rate,
@@ -14,7 +12,6 @@ export default function ControlsPanel({
   onChangeVoice,
   onRefreshVoices,
   onSpeak,
-  onTogglePause,
   onStop,
   onOpenMp3Modal,
   onSelectPdfFile,
