@@ -38,10 +38,10 @@ input[type="range"] {
 }
 
 .active-word-mark {
-  background-color: rgba(245, 158, 11, 0.48);
-  border-bottom: 2px solid #fbbf24;
+  background-color: rgba(251, 191, 36, 0.58);
+  border-bottom: 3px solid #fde047;
   border-radius: 4px;
   color: transparent;
   padding: 2px 0;
-  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+  box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.65);
 }

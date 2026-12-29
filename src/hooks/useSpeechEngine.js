@@ -49,6 +49,13 @@ export function useSpeechEngine({
   const syncEffectiveUnitsRef = useRef(0);
   const syncLastTickRef = useRef(null);
   const syncCurrentSpanIdxRef = useRef(0);
+  
+  const tabIdRef = useRef(
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random()}`
+  );
+  const broadcastRef = useRef(null);
 
   useEffect(() => { rateRef.current = rate; }, [rate]);
   useEffect(() => { voiceNameRef.current = voiceName; }, [voiceName]);
@@ -211,7 +218,7 @@ export function useSpeechEngine({
     },
     [clearWordTimer, onHighlightChange, textRef]
   );
-
+  
   const stopSpeech = useCallback(
     (notifyRecording = true, onRecordingStop = null) => {
       speechSessionIdRef.current += 1;
@@ -224,6 +231,7 @@ export function useSpeechEngine({
       currentChunkIndexRef.current = 0;
       nextQueueIndexRef.current = 0;
       clearHighlight();
+      onSaveState?.();
 
       if (isRecordingRef?.current && onRecordingStop) {
         onRecordingStop(notifyRecording);
@@ -232,8 +240,26 @@ export function useSpeechEngine({
         setChunkIndicator('Sin cola activa');
       }
     },
-    [clearHighlight, clearWordTimer, isRecordingRef, synth]
+    [clearHighlight, clearWordTimer, isRecordingRef, onSaveState, synth]
   );
+  
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel('texto-a-voz-sync');
+    broadcastRef.current = channel;
+
+    channel.onmessage = (event) => {
+      const msg = event.data;
+      if (msg?.type === 'PLAY_STARTED' && msg.tabId !== tabIdRef.current && isPlayingRef.current) {
+        stopSpeech(false);
+      }
+    };
+
+    return () => {
+      channel.close();
+      broadcastRef.current = null;
+    };
+  }, [stopSpeech]);
 
   const fillSpeechQueue = useCallback(
     (sessionId) => {
@@ -422,6 +448,7 @@ export function useSpeechEngine({
       isPausedRef.current = false;
       setIsPlaying(true);
       setIsPaused(false);
+      broadcastRef.current?.postMessage({ type: 'PLAY_STARTED', tabId: tabIdRef.current });
       fillSpeechQueue(currentSession);
       return true;
     },

@@ -457,7 +457,7 @@ export default function EditorPanel({
               }
             }
           }}
-          className="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[390px] bg-transparent text-slate-100 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
+          className="editor-metrics relative w-full h-full min-h-[340px] sm:min-h-[390px] bg-transparent text-slate-100 caret-amber-400 placeholder-slate-500 resize-none focus:outline-none overflow-y-auto"
           placeholder={
             isSttMode
               ? 'Presiona Enter (o el botón Grabar) para dictar en español. Presiona Enter nuevamente para detener y copiar el texto al portapapeles...'
