@@ -608,6 +608,7 @@ export default function App() {
   }, [engine, requestPauseFocus, resetLocalProgress, saveState]);
 
   const handleListenBookTxt = useCallback(async (book, sourceUrl) => {
+    setHasPendingCursorJump(false);
     const bookKey = getBookProgressKey(book);
     const nextBookMeta = {
       key: bookKey,
@@ -709,6 +710,7 @@ export default function App() {
   }, [engine, resetLocalProgress, saveState, stt]);
 
   const handleClearPasteRead = useCallback(async () => {
+    setHasPendingCursorJump(false);
     engine.stopSpeech(false);
     setActiveBook(null);
     activeBookRef.current = null;
