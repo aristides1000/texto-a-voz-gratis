@@ -4,6 +4,7 @@ export default function ControlsPanel({
   speakBtnRef,
   isPlaying,
   isPaused,
+  hasPendingCursorJump = false,
   isRecordingMp3,
   isEncodingMp3,
   rate,
@@ -26,9 +27,9 @@ export default function ControlsPanel({
         <button
           ref={speakBtnRef}
           type="button"
-          onClick={isPlaying ? onTogglePause : onSpeak}
+          onClick={isPlaying && !hasPendingCursorJump ? onTogglePause : onSpeak}
           title={
-            !isPlaying
+            !isPlaying || hasPendingCursorJump
               ? 'Leer desde el cursor'
               : isPaused
                 ? 'Reanudar lectura (Enter o Espacio)'
@@ -53,7 +54,7 @@ export default function ControlsPanel({
               <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-              <span>{isPaused ? 'Reanudar' : 'Leer'}</span>
+              <span>{isPaused && !hasPendingCursorJump ? 'Reanudar' : 'Leer'}</span>
             </>
           )}
         </button>

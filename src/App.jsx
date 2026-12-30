@@ -95,6 +95,7 @@ export default function App() {
   const [activeCursorPos, setActiveCursorPos] = useState(() =>
     typeof initial.cursorPos === 'number' ? initial.cursorPos : 0
   );
+  const [hasPendingCursorJump, setHasPendingCursorJump] = useState(false);
 
   const textareaRef = useRef(null);
   const speakBtnRef = useRef(null);
@@ -453,6 +454,11 @@ export default function App() {
   const handleCursorSync = useCallback((pos) => {
     if (typeof pos !== 'number') return;
     const safe = Math.max(0, Math.min(textRef.current.length, pos));
+
+    if (engine.isPausedRef.current && Math.abs(safe - engine.lastReadOffsetRef.current) > 2) {
+      setHasPendingCursorJump(true);
+    }
+
     engine.pendingCursorPosRef.current = safe;
     engine.lastReadOffsetRef.current = safe;
     setActiveCursorPos(safe);
@@ -487,6 +493,7 @@ export default function App() {
   }, [engine, saveState]);
 
   const handleStartFromCursor = useCallback((cursorOverride = null) => {
+    setHasPendingCursorJump(false);
     if (engine.startSpeech(null, textRef.current, cursorOverride)) {
       requestPauseFocus();
     } else {
@@ -503,6 +510,7 @@ export default function App() {
   }, [handleStartFromCursor, handleToggleDictation]);
 
   const handleStop = useCallback(() => {
+    setHasPendingCursorJump(false);
     engine.stopSpeech(true, mp3.finishAndExportCapturedMp3);
   }, [engine, mp3]);
 
@@ -1084,6 +1092,7 @@ export default function App() {
                 pauseBtnRef={pauseBtnRef}
                 isPlaying={engine.isPlaying}
                 isPaused={engine.isPaused}
+                hasPendingCursorJump={hasPendingCursorJump}
                 isRecordingMp3={mp3.isRecordingMp3}
                 isEncodingMp3={mp3.isEncodingMp3}
                 rate={rate}
