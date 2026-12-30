@@ -516,6 +516,7 @@ export default function App() {
 
   const handleRestartBookFromStart = useCallback(() => {
     if (!textRef.current.trim()) return;
+    setHasPendingCursorJump(false);
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
     engine.pendingCursorPosRef.current = 0;
@@ -590,6 +591,7 @@ export default function App() {
   }, [engine, isExtractingPdf, requestPauseFocus, resetLocalProgress, saveState]);
 
   const handleDropPlainText = useCallback((droppedText) => {
+    setHasPendingCursorJump(false);
     if (engine.isPlayingRef.current) engine.stopSpeech(false);
     engine.clearHighlight();
     setActiveBook(null);
